@@ -513,8 +513,13 @@ function resize(){
   F={ms,sc:tex(W,H,gl.LINEAR),cell:tex(cols,rows,gl.NEAREST),a:tex(...q,gl.LINEAR),b:tex(...q,gl.LINEAR),c:tex(...e,gl.LINEAR),d:tex(...e,gl.LINEAR)};
   F.lod=Math.max(0,Math.log2(64/(W/cols))-.35);
   // камера: квітка завжди влазить і по ширині, і по висоті
-  const asp=cw/chh,half=Math.max(COVER?1.62/1:1.72/asp,COVER?1.62:3.1),d=7.5;
-  cam={d,fy:d/half,fx:d/half/asp,s:COVER?-.12:.0,aspect:asp};
+  const asp=cw/chh,d=7.5;let half=1.62,s=-.12;
+  if(!COVER){ // місце між заголовком і кнопкою
+    const a=$('head').getBoundingClientRect().bottom,b=$('foot').getBoundingClientRect().top;
+    const unit=Math.min(cw/3.44,chh/6.2,Math.max(60,(b-a)/3.1));
+    half=chh/2/unit;s=1-2*Math.max(chh/2,a+unit*2.0)/chh;
+  }
+  cam={d,fy:d/half,fx:d/half/asp,s,aspect:asp};
   buildGarlands();
 }
 
@@ -594,7 +599,7 @@ function frame(t){E=COVER?26:pressed===null?Math.min(t,T_DIS-.01):T_DIS+t-presse
 if(gl){
   P={petal:prog(PETAL_VS,PETAL_FS),tube:prog(TUBE_VS,TUBE_FS),line:prog(LINE_VS,LINE_FS),bulb:prog(BULB_VS,BULB_FS),
      part:prog(PART_VS,PART_FS),dust:prog(DUST_VS,PART_FS),down:prog(QUAD_VS,DOWN_FS),blur:prog(QUAD_VS,BLUR_FS),fin:prog(QUAD_VS,FINAL_FS),snow:prog(SNOW_VS,SNOW_FS)};
-  makeAtlas();buildScene();resize();
+  makeAtlas();buildScene();if(!COVER)ui(0);resize();
   let t0=performance.now(),hold=null,last=0,acc=0,cnt=0;
   addEventListener('resize',()=>{resize();if(hold!==null)frame(hold);});
   window.seek=(t,p=null)=>{hold=t;pressed=p;frame(t);};             // для перевірки окремого кадру
